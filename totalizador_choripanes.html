@@ -1,0 +1,78 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Totalizador de Venta de Choripanes</title>
+<style>
+body{font-family:Arial,sans-serif;max-width:900px;margin:20px auto;padding:20px}
+h1{text-align:center}
+form{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+input,button{padding:10px}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ccc;padding:8px;text-align:center}
+.total{font-size:1.5em;font-weight:bold;margin-top:20px}
+</style>
+</head>
+<body>
+<h1>🌭 Totalizador de Venta de Choripanes</h1>
+
+<form id="ventaForm">
+    <input type="text" id="numero" placeholder="Número de vendedor" required>
+    <input type="number" id="cantidad" min="1" placeholder="Cantidad vendida" required>
+    <button type="submit">Registrar venta</button>
+</form>
+
+<table>
+    <thead>
+        <tr>
+            <th>Número</th>
+            <th>Choripanes vendidos</th>
+        </tr>
+    </thead>
+    <tbody id="tablaVentas"></tbody>
+</table>
+
+<div class="total">
+    Total vendido: <span id="total">0</span> choripanes
+</div>
+
+<script>
+let ventas = JSON.parse(localStorage.getItem("ventasChoripanes")) || {};
+
+function actualizarTabla(){
+    const tabla = document.getElementById("tablaVentas");
+    tabla.innerHTML = "";
+
+    let total = 0;
+
+    Object.entries(ventas).forEach(([numero,cantidad])=>{
+        total += cantidad;
+        tabla.innerHTML += `
+        <tr>
+            <td>${numero}</td>
+            <td>${cantidad}</td>
+        </tr>`;
+    });
+
+    document.getElementById("total").textContent = total;
+    localStorage.setItem("ventasChoripanes", JSON.stringify(ventas));
+}
+
+document.getElementById("ventaForm").addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const numero = document.getElementById("numero").value.trim();
+    const cantidad = parseInt(document.getElementById("cantidad").value);
+
+    ventas[numero] = (ventas[numero] || 0) + cantidad;
+
+    actualizarTabla();
+    this.reset();
+});
+
+actualizarTabla();
+</script>
+</body>
+</html>
